@@ -1,0 +1,25 @@
+name: ingest
+on:
+  push:
+    branches: [main]
+    paths: ['*.zip']
+permissions:
+  contents: write
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack build into root
+        run: |
+          set -euo pipefail
+          zipfile=$(ls *.zip | head -1)
+          unzip -q "$zipfile" -d /tmp/build
+          rm -rf /tmp/build/__MACOSX
+          cp -a /tmp/build/. ./
+          rm -f *.zip
+          git config user.name "khazna ingest"
+          git config user.email "ingest@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy khazna build"
+          git push
