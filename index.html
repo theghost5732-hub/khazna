@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خزنة — مدير مالك</title>
+<meta name="description" content="خزنة: سجّل صرفك ودخلك في ثانية، وشوف فاضل لك كام النهاردة والأسبوع والشهر. شغّال أوفلاين بالكامل على جهازك.">
+<meta name="theme-color" content="#07080A">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="خزنة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preload" href="fonts/ruqaa-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-latin-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" id="wordmark">خزنة</span>
+      <span class="brand-sub" id="todayLabel"></span>
+      <span class="streak" id="streakBadge" hidden></span>
+    </div>
+    <span class="brand-orn" aria-hidden="true"></span>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section class="view is-on" id="view-home" data-view="home">
+      <div class="hero">
+        <div class="hero-head">
+          <span class="eyebrow" data-i18n="hero.remaining">فاضل لك النهاردة</span>
+          <button class="link-gold" id="heroBudgetBtn" type="button" data-i18n="hero.setBudget">حدّد الميزانية</button>
+        </div>
+        <div class="hero-body">
+          <div class="hero-num">
+            <span class="hero-amount" id="heroRemaining">٠</span>
+            <span class="hero-cur" data-i18n="cur">ج.م</span>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F7E8C4"/>
+                  <stop offset="48%" stop-color="#D6B36A"/>
+                  <stop offset="100%" stop-color="#8A6A31"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+              <g class="ring-ticks" id="ringTicks"></g>
+              <circle class="ring-arc" id="ringArc" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"></circle>
+              <text class="ring-pct" id="ringPct" x="60" y="65" text-anchor="middle">٠٪</text>
+            </svg>
+            <button class="ring-cta" id="ringCta" type="button" hidden>
+              <span class="ring-cta-plus" aria-hidden="true">+</span>
+              <span class="ring-cta-k" data-i18n="hero.budgetPill">ميزانية</span>
+            </button>
+          </div>
+        </div>
+        <div class="safe-line" id="safeLine" hidden></div>
+        <div class="hero-foot">
+          <div class="mini mini-out"><span class="mini-k" data-i18n="mini.out">صرف</span><span class="mini-v" id="heroOut">٠</span></div>
+          <span class="mini-sep" aria-hidden="true"></span>
+          <div class="mini"><span class="mini-k" data-i18n="mini.in">دخل</span><span class="mini-v" id="heroIn">٠</span></div>
+          <span class="mini-sep" aria-hidden="true"></span>
+          <div class="mini"><span class="mini-k" data-i18n="mini.net">صافي</span><span class="mini-v" id="heroNet">٠</span></div>
+        </div>
+      </div>
+
+      <div class="acct-strip" id="acctStrip" role="tablist" aria-label="accounts"></div>
+
+      <div class="composer">
+        <div class="seg" id="typeSeg" role="tablist" aria-label="type">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button class="seg-btn is-on" type="button" data-type="out" role="tab" aria-selected="true" data-i18n="type.out">مصروف</button>
+          <button class="seg-btn" type="button" data-type="in" role="tab" aria-selected="false" data-i18n="type.in">دخل</button>
+        </div>
+        <div class="cat-row" id="catRow" role="tablist" aria-label="category"></div>
+        <form class="smart" id="entryForm" autocomplete="off" novalidate>
+          <input id="smartInput" type="text" inputmode="text" enterkeyhint="done" placeholder="٢٠ طعمية" aria-label="amount and name">
+          <button class="btn-gold" id="saveBtn" type="submit" data-i18n="type.save">سجّل</button>
+        </form>
+        <p class="hint" id="parseHint"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="card due-card" id="dueCard" hidden>
+        <div class="card-head">
+          <h3 data-i18n="due.title">جاي عليك</h3>
+          <span class="card-note" id="dueNote"></span>
+        </div>
+        <ul class="due-list" id="dueList"></ul>
+      </div>
+
+      <div class="section-head">
+        <h2 data-i18n="section.today">النهاردة</h2>
+        <span class="count" id="todayCount"></span>
+      </div>
+      <ul class="rows" id="todayRows"></ul>
+      <div class="empty" id="todayEmpty">
+        <span class="empty-orn" aria-hidden="true"></span>
+        <p data-i18n="empty.today">لسه مفيش حاجة مسجّلة النهاردة.</p>
+        <span class="empty-sub" data-i18n="empty.todaySub">أول مبلغ تكتبه فوق هيبدأ يحسب لك يومك.</span>
+      </div>
+    </section>
+
+    <!-- ============ LOG ============ -->
+    <section class="view" id="view-log" data-view="log" hidden>
+      <div class="section-head first">
+        <h2 data-i18n="section.log">السجل</h2>
+        <span class="count" id="logTotal"></span>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="logSearch" type="search" placeholder="دوّر على اسم أو مبلغ" data-i18n-ph="log.search" aria-label="search">
+      </div>
+      <div class="tag-filter" id="tagFilter" hidden></div>
+      <div id="logGroups"></div>
+      <div class="empty" id="logEmpty" hidden>
+        <span class="empty-orn" aria-hidden="true"></span>
+        <p data-i18n="empty.search">مفيش نتايج.</p>
+        <span class="empty-sub" data-i18n="empty.searchSub">جرّب كلمة تانية.</span>
+      </div>
+    </section>
+
+    <!-- ============ PERIODS ============ -->
+    <section class="view" id="view-periods" data-view="periods" hidden>
+      <div class="section-head first">
+        <h2 data-i18n="section.periods">الأرقام</h2>
+      </div>
+      <div class="seg seg-3" id="periodSeg" role="tablist" aria-label="period">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn is-on" type="button" data-period="day" role="tab" aria-selected="true" data-i18n="period.day">النهاردة</button>
+        <button class="seg-btn" type="button" data-period="week" role="tab" aria-selected="false" data-i18n="period.week">الأسبوع</button>
+        <button class="seg-btn" type="button" data-period="month" role="tab" aria-selected="false" data-i18n="period.month">الشهر</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-k" data-i18n="stat.out">صرف</span>
+          <span class="stat-v out" id="statOut">٠</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k" data-i18n="stat.in">دخل</span>
+          <span class="stat-v in" id="statIn">٠</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k" data-i18n="stat.net">صافي</span>
+          <span class="stat-v" id="statNet">٠</span>
+        </div>
+        <div class="stat">
+          <span class="stat-k" id="statBudgetK">ميزانية الفترة</span>
+          <span class="stat-v" id="statBudget">—</span>
+          <span class="stat-sub" id="statBudgetSub"></span>
+        </div>
+      </div>
+
+      <div class="card" id="accountsCard">
+        <div class="card-head">
+          <h3 data-i18n="accounts.title">الحسابات</h3>
+          <span class="card-note" id="accountsTotal"></span>
+        </div>
+        <div class="acct-list" id="acctList"></div>
+        <div class="btn-row">
+          <button class="btn-line" id="transferBtn" type="button" data-i18n="accounts.transfer">تحويل بين الحسابات</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 id="chartTitle">آخر ٧ أيام</h3>
+          <span class="card-note" data-i18n="chart.note">صرف</span>
+        </div>
+        <div class="chart" id="chart"></div>
+      </div>
+
+      <div class="insight" id="insight"></div>
+
+      <div class="card" id="breakdownCard">
+        <div class="card-head">
+          <h3 data-i18n="top.title">أكبر البنود</h3>
+          <span class="card-note" id="breakdownNote"></span>
+        </div>
+        <div class="bars" id="breakdown"></div>
+      </div>
+    </section>
+
+    <!-- ============ BUDGET ============ -->
+    <section class="view" id="view-budget" data-view="budget" hidden>
+      <div class="section-head first">
+        <h2 data-i18n="section.budget">الميزانية</h2>
+      </div>
+      <p class="lede" data-i18n="budget.lede">حدّد سقف الصرف لكل فترة. لو سيبتها صفر، الفترة دي مش هتتحسبلها ميزانية.</p>
+
+      <div class="card budget-card">
+        <label class="budget-row">
+          <span class="budget-k" data-i18n="period.day">النهاردة</span>
+          <input class="budget-input" id="budgetDay" inputmode="decimal" type="text" placeholder="٠">
+          <span class="budget-cur" data-i18n="cur">ج.م</span>
+        </label>
+        <label class="budget-row">
+          <span class="budget-k" data-i18n="period.week">الأسبوع</span>
+          <input class="budget-input" id="budgetWeek" inputmode="decimal" type="text" placeholder="٠">
+          <span class="budget-cur" data-i18n="cur">ج.م</span>
+        </label>
+        <label class="budget-row">
+          <span class="budget-k" data-i18n="period.month">الشهر</span>
+          <input class="budget-input" id="budgetMonth" inputmode="decimal" type="text" placeholder="٠">
+          <span class="budget-cur" data-i18n="cur">ج.م</span>
+        </label>
+        <p class="budget-note" data-i18n="budget.note">الأسبوع عندك بيبدأ السبت.</p>
+      </div>
+
+      <div class="card" id="goalsCard">
+        <div class="card-head">
+          <h3 data-i18n="goals.title">أهداف الادخار</h3>
+          <span class="card-note" id="goalsNote"></span>
+        </div>
+        <ul class="goal-list" id="goalList"></ul>
+        <p class="card-note block" id="goalEmpty" data-i18n="goals.empty">حدّد هدف زي لابتوب أو مصيف، وحوّل له كل شهر.</p>
+        <form class="rule-form" id="goalForm" autocomplete="off">
+          <div class="rule-grid">
+            <input id="goalName" type="text" maxlength="24" placeholder="اسم الهدف" data-i18n-ph="goals.namePh" aria-label="goal name">
+            <input id="goalTarget" type="text" inputmode="decimal" placeholder="المبلغ المطلوب" data-i18n-ph="goals.targetPh" aria-label="goal target">
+          </div>
+          <div class="rule-foot">
+            <span class="card-note" data-i18n="goals.note">الهدف حساب مستقل، والتحويل له مش مصروف.</span>
+            <button class="btn-line" type="submit" data-i18n="goals.add">أضف هدف</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="catBudgetCard">
+        <div class="card-head">
+          <h3 data-i18n="cb.title">ميزانية الفئات</h3>
+          <span class="card-note" id="cbNote"></span>
+        </div>
+        <p class="card-note block" data-i18n="cb.lede">حدّد سقف شهري لكل فئة، والفايض بيروح للشهر اللي بعده.</p>
+        <ul class="cb-list" id="cbList"></ul>
+        <p class="card-note block" id="cbEmpty" data-i18n="cb.empty">لسه مفيش ميزانية فئات. ابدأ بفئة واحدة.</p>
+        <form class="rule-form" id="cbForm" autocomplete="off">
+          <div class="rule-grid">
+            <select id="cbCat" class="sel" aria-label="category"></select>
+            <input id="cbAmount" type="text" inputmode="decimal" placeholder="السقف الشهري" data-i18n-ph="cb.amount" aria-label="monthly ceiling">
+          </div>
+          <div class="rule-foot">
+            <label class="cb-roll"><input type="checkbox" id="cbRoll" checked> <span data-i18n="cb.roll">رحّل الفايض</span></label>
+            <button class="btn-line" type="submit" data-i18n="cb.add">أضف</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="rulesCard">
+        <div class="card-head">
+          <h3 data-i18n="rules.title">الالتزامات المتكررة</h3>
+          <span class="card-note" id="rulesNote"></span>
+        </div>
+        <ul class="rule-list" id="ruleList"></ul>
+        <p class="card-note block" id="ruleEmpty" data-i18n="rules.empty">ضيف إيجار أو نت أو اشتراك، وهتلاقيه فوق قبل معاده.</p>
+        <form class="rule-form" id="ruleForm" autocomplete="off">
+          <div class="rule-grid">
+            <input id="ruleName" type="text" maxlength="24" placeholder="الاسم" data-i18n-ph="rules.namePh" aria-label="rule name">
+            <input id="ruleAmount" type="text" inputmode="decimal" placeholder="المبلغ" data-i18n-ph="rules.amountPh" aria-label="rule amount">
+            <select id="ruleEvery" class="sel" aria-label="repeat">
+              <option value="month" data-i18n="every.month">كل شهر</option>
+              <option value="week" data-i18n="every.week">كل أسبوع</option>
+              <option value="day" data-i18n="every.day">كل يوم</option>
+            </select>
+            <input id="ruleDate" type="date" aria-label="first due">
+          </div>
+          <div class="rule-foot">
+            <select id="ruleCat" class="sel" aria-label="category"></select>
+            <button class="btn-line" type="submit" data-i18n="rules.add">أضف</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="reconCard">
+        <div class="card-head">
+          <h3 data-i18n="recon.title">تسوية الحساب</h3>
+          <span class="card-note" id="reconNote"></span>
+        </div>
+        <p class="card-note block" data-i18n="recon.lede">علّم الحركات اللي ظهرت في كشف البنك، واكتب رصيد الكشف. لو الفرق صفر، الحساب متطابق.</p>
+        <div class="recon-top">
+          <select id="reconAcct" class="sel" aria-label="account"></select>
+          <input id="reconStatement" type="text" inputmode="decimal" placeholder="رصيد الكشف" data-i18n-ph="recon.statementPh" aria-label="statement balance">
+        </div>
+        <ul class="recon-list" id="reconList"></ul>
+        <p class="recon-gap" id="reconGap" hidden></p>
+        <div class="btn-row">
+          <button class="btn-line" id="reconSave" type="button" data-i18n="recon.save">أقفل التسوية</button>
+        </div>
+      </div>
+
+      <div class="card" id="importCard">
+        <div class="card-head">
+          <h3 data-i18n="imp.title">استيراد كشف حساب</h3>
+          <span class="card-note" id="impNote"></span>
+        </div>
+        <p class="card-note block" data-i18n="imp.lede">نزّل كشف الحساب CSV من البنك واختار الملف هنا. الملف بيتقرا على تليفونك، مش بيترفع لأي حتة.</p>
+        <div class="btn-row">
+          <button class="btn-line" id="impPick" type="button" data-i18n="imp.pick">اختار ملف CSV</button>
+        </div>
+        <input type="file" id="impFile" accept=".csv,text/csv,text/plain" hidden>
+        <div class="imp-map" id="impMap" hidden>
+          <div class="imp-grid">
+            <label class="imp-field"><span data-i18n="imp.date">التاريخ</span><select id="impDate" class="sel"></select></label>
+            <label class="imp-field"><span data-i18n="imp.amount">المبلغ</span><select id="impAmount" class="sel"></select></label>
+            <label class="imp-field"><span data-i18n="imp.debit">مدين</span><select id="impDebit" class="sel"></select></label>
+            <label class="imp-field"><span data-i18n="imp.credit">دائن</span><select id="impCredit" class="sel"></select></label>
+            <label class="imp-field"><span data-i18n="imp.label">البيان</span><select id="impLabel" class="sel"></select></label>
+            <label class="imp-field"><span data-i18n="imp.account">الحساب</span><select id="impAccount" class="sel"></select></label>
+          </div>
+          <label class="cb-roll"><input type="checkbox" id="impHeaderRow" checked> <span data-i18n="imp.header">أول سطر عناوين</span></label>
+          <label class="cb-roll"><input type="checkbox" id="impInvert"> <span data-i18n="imp.invert">اعكس الإشارة</span></label>
+          <ul class="imp-preview" id="impPreview"></ul>
+          <p class="imp-summary" id="impSummary"></p>
+          <div class="btn-row">
+            <button class="btn-gold" id="impGo" type="button" data-i18n="imp.go">استورد</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="paceCard">
+        <div class="card-head"><h3 data-i18n="budget.pace">إيقاع الشهر</h3></div>
+        <div class="pace" id="pace"></div>
+      </div>
+
+      <div class="card" id="lookCard">
+        <div class="card-head"><h3 data-i18n="settings.look">الشكل</h3></div>
+        <div class="setting-row">
+          <span class="setting-k" data-i18n="settings.lang">اللغة</span>
+          <div class="seg seg-2 small" id="langSeg">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-btn is-on" type="button" data-lang="ar">العربية</button>
+            <button class="seg-btn" type="button" data-lang="en">English</button>
+          </div>
+        </div>
+        <div class="setting-row" id="digitsRow">
+          <span class="setting-k" data-i18n="settings.digits">الأرقام</span>
+          <div class="seg seg-2 small" id="digitsSeg">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-btn is-on" type="button" data-digits="ar">٤٨٠</button>
+            <button class="seg-btn" type="button" data-digits="latin">480</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="lockCard">
+        <div class="card-head">
+          <h3 data-i18n="lock.title">قفل PIN</h3>
+          <span class="card-note" id="lockState">القفل مقفول</span>
+        </div>
+        <p class="card-note block" data-i18n="lock.lede">قفل بيفتح برقم سري من ٤ لـ ٦ أرقام.</p>
+        <p class="storage-note" id="lockNote" hidden></p>
+        <div class="btn-row">
+          <button class="btn-line" id="lockEnable" type="button" data-i18n="lock.enable">شغّل القفل</button>
+          <button class="btn-line" id="lockChange" type="button" data-i18n="lock.change" hidden>غيّر الرقم</button>
+          <button class="btn-danger" id="lockDisable" type="button" data-i18n="lock.disable" hidden>الغِ القفل</button>
+        </div>
+        <div class="lock-setup" id="lockSetup" hidden>
+          <label class="field">
+            <span data-i18n="lock.pinPh">الرقم السري</span>
+            <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+          </label>
+          <label class="field">
+            <span data-i18n="lock.pin2Ph">تأكيد الرقم</span>
+            <input id="lockPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
+          </label>
+          <div class="btn-row">
+            <button class="btn-gold" id="lockSave" type="button" data-i18n="lock.save">حفظ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3 data-i18n="data.title">بياناتك</h3></div>
+        <p class="card-note block" data-i18n="data.note">كل حاجة متخزنة على تليفونك. مفيش حساب، مفيش سيرفر، مفيش نت.</p>
+        <p class="storage-note" id="storageNote" hidden></p>
+        <div class="btn-row">
+          <button class="btn-line" id="exportBtn" type="button" data-i18n="data.export">صدّر نسخة</button>
+          <button class="btn-line" id="exportCsvBtn" type="button" data-i18n="data.csv">صدّر CSV</button>
+          <button class="btn-line" id="importBtn" type="button" data-i18n="data.import">استورد نسخة</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn-danger" id="resetBtn" type="button" data-i18n="data.reset">امسح كل البيانات</button>
+      </div>
+
+      <div class="card" id="installCard">
+        <div class="card-head"><h3 data-i18n="install.title">على الشاشة الرئيسية</h3></div>
+        <p class="card-note block" data-i18n="install.text">من سفاري: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية». بعدها هتفتح زي أي أبلكيشن، من غير نت.</p>
+      </div>
+
+      <p class="foot-note" data-i18n="footer">خزنة · نسخة ١٫٠ · بياناتك على جهازك بس</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="nav">
+    <div class="tabbar-inner">
+      <button class="tab is-on" type="button" data-tab="home" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.3l8 6.9V19a1.4 1.4 0 0 1-1.4 1.4h-4.3V14H9.7v6.4H5.4A1.4 1.4 0 0 1 4 19z"></path></svg>
+        <span data-i18n="nav.home">الرئيسية</span>
+      </button>
+      <button class="tab" type="button" data-tab="log">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"></path></svg>
+        <span data-i18n="nav.log">السجل</span>
+      </button>
+      <button class="tab" type="button" data-tab="periods">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7M12 19V5.5M19 19v-4.5"></path></svg>
+        <span data-i18n="nav.periods">الأرقام</span>
+      </button>
+      <button class="tab" type="button" data-tab="budget">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"></path><circle cx="15" cy="8" r="2.2"></circle><circle cx="9" cy="16" r="2.2"></circle></svg>
+        <span data-i18n="nav.budget">الميزانية</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- edit sheet -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <span class="sheet-grip" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <h3 id="sheetTitle" data-i18n="sheet.title">تعديل الحركة</h3>
+      <button class="icon-btn" id="sheetClose" type="button" aria-label="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="seg seg-2" id="editTypeSeg">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button class="seg-btn is-on" type="button" data-type="out" data-i18n="type.out">مصروف</button>
+      <button class="seg-btn" type="button" data-type="in" data-i18n="type.in">دخل</button>
+    </div>
+    <label class="field">
+      <span data-i18n="sheet.amount">المبلغ</span>
+      <input id="editAmount" type="text" inputmode="decimal" autocomplete="off">
+    </label>
+    <label class="field">
+      <span data-i18n="sheet.label">الاسم</span>
+      <input id="editLabel" type="text" autocomplete="off">
+    </label>
+    <label class="field" id="catField">
+      <span data-i18n="sheet.cat">الفئة</span>
+      <select id="editCat" class="sel"></select>
+    </label>
+    <div class="field" id="splitField">
+      <span class="field-k">
+        <span data-i18n="sheet.split">تقسيم على أكتر من فئة</span>
+        <button class="mini-link" id="splitToggle" type="button" data-i18n="sheet.splitOn">قسّم</button>
+      </span>
+      <div class="split-list" id="splitList" hidden></div>
+      <button class="mini-link add-part" id="addPartBtn" type="button" data-i18n="sheet.addPart" hidden>أضف جزء</button>
+      <p class="split-note" id="splitNote" hidden></p>
+    </div>
+    <div class="field" id="tagField">
+      <span class="field-k"><span data-i18n="sheet.tags">وسوم</span></span>
+      <div class="tag-pick" id="tagPick"></div>
+      <form class="tag-add" id="tagAddForm" autocomplete="off">
+        <input id="newTagName" type="text" maxlength="18" placeholder="وسم جديد" data-i18n-ph="sheet.newTag" aria-label="new tag">
+        <button class="mini-link" type="submit" data-i18n="sheet.addTag">ضيف</button>
+      </form>
+    </div>
+    <label class="field">
+      <span data-i18n="sheet.date">التاريخ</span>
+      <input id="editDate" type="date">
+    </label>
+    <div class="sheet-actions">
+      <button class="btn-ghost-danger" id="editDelete" type="button" data-i18n="sheet.delete">حذف</button>
+      <button class="btn-gold" id="editSave" type="button" data-i18n="sheet.save">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- accounts sheet -->
+<div class="sheet-wrap" id="acctSheet" hidden>
+  <div class="sheet-backdrop" data-aclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acctSheetTitle">
+    <span class="sheet-grip" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <h3 id="acctSheetTitle" data-i18n="accounts.title">الحسابات</h3>
+      <button class="icon-btn" id="acctSheetClose" type="button" aria-label="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div class="acct-list" id="acctSheetList"></div>
+    <form class="add-acct" id="addAcctForm" autocomplete="off">
+      <input id="newAcctName" type="text" maxlength="24" placeholder="اسم الحساب الجديد" data-i18n-ph="accounts.newPh" aria-label="new account name">
+      <button class="btn-line" id="addAcctBtn" type="submit" data-i18n="accounts.add">إضافة</button>
+    </form>
+    <div class="sheet-actions">
+      <button class="btn-gold" id="acctSheetTransfer" type="button" data-i18n="accounts.transfer">تحويل بين الحسابات</button>
+    </div>
+  </div>
+</div>
+
+<!-- transfer sheet -->
+<div class="sheet-wrap" id="xferWrap" hidden>
+  <div class="sheet-backdrop" data-xclose="1"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="xferTitle">
+    <span class="sheet-grip" aria-hidden="true"></span>
+    <div class="sheet-head">
+      <h3 id="xferTitle" data-i18n="xfer.title">تحويل بين الحسابات</h3>
+      <button class="icon-btn" id="xferClose" type="button" aria-label="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <label class="field">
+      <span data-i18n="xfer.from">من</span>
+      <select id="xferFrom" class="sel"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="xfer.to">إلى</span>
+      <select id="xferTo" class="sel"></select>
+    </label>
+    <label class="field">
+      <span data-i18n="sheet.amount">المبلغ</span>
+      <input id="xferAmount" type="text" inputmode="decimal" autocomplete="off">
+    </label>
+    <div class="sheet-actions">
+      <button class="btn-ghost-danger" id="xferDelete" type="button" data-i18n="sheet.delete" hidden>حذف</button>
+      <button class="btn-gold" id="xferSave" type="button" data-i18n="sheet.save">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="lock" id="lockScreen" hidden>
+  <div class="lock-inner">
+    <span class="lock-mark" data-i18n="wordmark">خزنة</span>
+    <p class="lock-sub" data-i18n="lock.enter">اكتب الرقم السري</p>
+    <div class="lock-dots" id="lockDots"></div>
+    <p class="lock-err" id="lockErr"></p>
+    <div class="lock-pad" id="lockPad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" class="is-ghost" data-key="none" disabled aria-hidden="true"></button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" class="is-ghost" data-key="del" aria-label="delete">⌫</button>
+    </div>
+    <button class="mini-link lock-forgot" id="lockForgot" type="button" data-i18n="lock.forgot">نسيت الرقم؟</button>
+    <div class="lock-recover" id="lockRecover" hidden>
+      <p data-i18n="lock.recoverNote">الرقم مش متخزن عند حد.</p>
+      <div class="btn-row">
+        <button class="btn-line" id="lockRestoreBtn" type="button" data-i18n="lock.restore">استرجع نسخة</button>
+        <button class="btn-danger" id="lockErase" type="button" data-i18n="lock.erase">امسح البيانات</button>
+      </div>
+      <input type="file" id="lockRestoreFile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastText"></span>
+  <button id="toastAction" type="button" hidden></button>
+</div>
+
+<noscript><p style="padding:24px;color:#F2EBDD">خزنة محتاجة JavaScript عشان تشتغل.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
